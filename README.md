@@ -1,18 +1,197 @@
-# React + Vite
+# Backend API Documentation
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Simple REST API for managing users built with Go Fiber.
 
-Currently, two official plugins are available:
+## Base URL
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```
+http://localhost:3000
+```
 
-## React Compiler
+## Rate Limiting
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- **Limit**: 100 requests per minute per IP address
+- **Response**: `429 Too Many Requests` when limit is exceeded
 
-Note: This will impact Vite dev & build performances.
+## API Endpoints
 
-## Expanding the ESLint configuration
+All endpoints are prefixed with `/api`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Get All Users
+
+Get a list of all users.
+
+**Endpoint:** `GET /api/users`
+
+**Response:** `200 OK`
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Kan Sudlhor",
+    "description": "Dev",
+    "profilePicURL": "https://example.com/image.jpg"
+  },
+  {
+    "id": 2,
+    "name": "Kan Again",
+    "description": "TA",
+    "profilePicURL": "https://example.com/image2.jpg"
+  }
+]
+```
+
+---
+
+### Get User by ID
+
+Get a specific user by their ID.
+
+**Endpoint:** `GET /api/users/:id`
+
+**Parameters:**
+
+- `id` (path parameter) - User ID
+
+**Response:** `200 OK`
+
+```json
+{
+  "id": 1,
+  "name": "Kan Sudlhor",
+  "description": "Dev",
+  "profilePicURL": "https://example.com/image.jpg"
+}
+```
+
+**Error Responses:**
+
+- `400 Bad Request` - Invalid user ID
+- `404 Not Found` - User not found
+
+---
+
+### Create User
+
+Create a new user.
+
+**Endpoint:** `POST /api/users`
+
+**Request Body:**
+
+```json
+{
+  "name": "John Doe",
+  "description": "Developer",
+  "profilePicURL": "https://example.com/profile.jpg"
+}
+```
+
+**Required Fields:**
+
+- `name` (string) - User's name
+- `description` (string) - User's description
+- `profilePicURL` (string) - URL to profile picture
+
+**Response:** `201 Created`
+
+```json
+{
+  "id": 3,
+  "name": "John Doe",
+  "description": "Developer",
+  "profilePicURL": "https://example.com/profile.jpg"
+}
+```
+
+**Error Responses:**
+
+- `400 Bad Request` - Missing required fields or invalid request body
+
+---
+
+### Update User
+
+Update an existing user by ID.
+
+**Endpoint:** `PUT /api/users/:id`
+
+**Parameters:**
+
+- `id` (path parameter) - User ID
+
+**Request Body:**
+
+```json
+{
+  "name": "Jane Doe",
+  "description": "Designer",
+  "profilePicURL": "https://example.com/new-profile.jpg"
+}
+```
+
+**Response:** `200 OK`
+
+```json
+{
+  "id": 1,
+  "name": "Jane Doe",
+  "description": "Designer",
+  "profilePicURL": "https://example.com/new-profile.jpg"
+}
+```
+
+**Error Responses:**
+
+- `400 Bad Request` - Invalid user ID or request body
+- `404 Not Found` - User not found
+
+---
+
+### Delete User
+
+Delete a user by ID.
+
+**Endpoint:** `DELETE /api/users/:id`
+
+**Parameters:**
+
+- `id` (path parameter) - User ID
+
+**Response:** `204 No Content`
+
+**Error Responses:**
+
+- `400 Bad Request` - Invalid user ID
+- `404 Not Found` - User not found
+
+---
+
+## Error Codes
+
+| Status Code | Description       |
+| ----------- | ----------------- |
+| 200         | Success           |
+| 201         | Created           |
+| 204         | No Content        |
+| 400         | Bad Request       |
+| 404         | Not Found         |
+| 429         | Too Many Requests |
+
+## Features
+
+- ✅ CORS enabled for all origins
+- ✅ Request logging
+- ✅ Rate limiting (100 requests/minute per IP)
+- ✅ Thread-safe in-memory storage
+- ✅ Input validation
+
+## Running the Server
+
+```bash
+go run main.go
+```
+
+Server will start on port `3000`
+ 
