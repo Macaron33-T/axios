@@ -6,7 +6,7 @@ import StudenPost from "./components/post";
 import Formxdd from "./components/form";
 
 function App() {
-  const pokeonURL = "https://pokeapi.co/api/v2/pokemon/snorlax";
+  const pokeonURL = "https://pokeapi.co/api/v2/pokemon/Yveltal";
   const backendURL = "https://memory-backend-forjsd11.onrender.com/api/users";
 
   const [data, setData] = useState(null);
@@ -15,7 +15,19 @@ function App() {
   const [url, setUrl] = useState(pokeonURL);
 
   const fetchData = async () => {
-    //putsomecode to thiss
+    setLoading(true);
+    try {
+      let data = await fetch(url);
+      if (!data.ok) {
+        throw new Error("HTTP Error", data.status);
+      }
+      data = await data.json();
+      setData(data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSwitch = () => {
@@ -34,18 +46,31 @@ function App() {
 
   return (
     <div className="h-screen w-screen flex flex-col justify-center items-center text-center bg-orange-400 gap-12">
-      <button className="font-bold rounded-4xl bg-amber-50 w-24" onClick={handleSwitch}>
+      <button
+        className="font-bold rounded-4xl bg-amber-50 w-24"
+        onClick={handleSwitch}
+      >
         Switch
       </button>
       {view ? (
         <>
-          {loading && <div className="text-4xl font-bold animate-bounce text-white">Loading...</div>}
+          {loading && (
+            <div className="text-4xl font-bold animate-bounce text-white">
+              Loading...
+            </div>
+          )}
           {data && <Pokemon data={data} />}
         </>
       ) : (
         <div className="flex flex-col w-auto gap-12">
           <Formxdd onUserCreated={fetchData} />
-          <div className="grid grid-cols-4 gap-4">{data && Array.isArray(data) && data.map((e) => <StudenPost key={e.id} {...e} onDelete={fetchData} />)}</div>
+          <div className="grid grid-cols-4 gap-4">
+            {data &&
+              Array.isArray(data) &&
+              data.map((e) => (
+                <StudenPost key={e.id} {...e} onDelete={fetchData} />
+              ))}
+          </div>
         </div>
       )}
     </div>
